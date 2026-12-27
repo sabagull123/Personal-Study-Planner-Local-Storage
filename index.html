@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Study Planner</title>
+  <meta name="claude:search" content="A personal study planner. Add study items with a title, subject and due date, edit them, mark them complete, delete them and filter by status. A simple homework or revision to-do list.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%234338ca'/%3E%3Cpath d='M4 8l3 3 5-6' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body class="min-h-screen text-slate-100 antialiased">
+  <div class="backdrop" aria-hidden="true"><div class="aurora"></div><div class="twinkle"></div></div>
+
+  <a href="#list-heading" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-10 focus:rounded-lg focus:bg-slate-900 focus:px-4 focus:py-2">Skip to study items</a>
+
+  <header class="mx-auto max-w-5xl px-4 pt-8 sm:px-6">
+    <h1 class="neon-title text-4xl font-extrabold tracking-tight sm:text-5xl">Study Planner</h1>
+    <p id="summary" class="mt-2 text-cyan-100"></p>
+    <div class="mt-3 h-2 max-w-sm overflow-hidden rounded-full bg-white/15" aria-hidden="true"><div id="progress" class="progress h-full rounded-full" style="width:0%"></div></div>
+    <p id="storage-warning" role="alert" class="mt-3 rounded-lg border border-amber-300 bg-amber-950 px-3 py-2 text-sm text-amber-100" hidden></p>
+  </header>
+
+  <main class="mx-auto grid max-w-5xl gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[20rem_minmax(0,1fr)] lg:items-start">
+    <section aria-labelledby="form-heading" class="panel p-5">
+      <h2 id="form-heading" class="text-lg font-semibold">Add a study item</h2>
+      <form id="item-form" novalidate class="mt-4 space-y-4">
+        <div>
+          <label for="title" class="text-sm font-medium">Title <span class="text-slate-300">(required)</span></label>
+          <input id="title" name="title" class="field" maxlength="120" autocomplete="off" aria-required="true">
+          <p id="title-error" class="mt-1 text-sm text-rose-300" hidden></p>
+        </div>
+        <div>
+          <label for="subject" class="text-sm font-medium">Subject <span class="text-slate-300">(optional)</span></label>
+          <input id="subject" name="subject" class="field" maxlength="60" autocomplete="off">
+        </div>
+        <div>
+          <label for="due" class="text-sm font-medium">Due date <span class="text-slate-300">(required)</span></label>
+          <input id="due" name="due" type="date" class="field" min="1900-01-01" max="9999-12-31" aria-required="true">
+          <p id="due-error" class="mt-1 text-sm text-rose-300" hidden></p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button id="submit" type="submit" class="btn btn-primary grow">Add item</button>
+          <button id="cancel-edit" type="button" class="btn btn-secondary" hidden>Cancel</button>
+        </div>
+      </form>
+    </section>
+
+    <section aria-labelledby="list-heading" class="min-w-0">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h2 id="list-heading" tabindex="-1" class="text-lg font-semibold">Study items</h2>
+        <div role="group" aria-label="Filter study items" class="flex flex-wrap gap-2">
+          <button type="button" data-filter="all" aria-pressed="true" class="btn btn-secondary filter-btn">All (<span data-count>0</span>)</button>
+          <button type="button" data-filter="pending" aria-pressed="false" class="btn btn-secondary filter-btn">Pending (<span data-count>0</span>)</button>
+          <button type="button" data-filter="completed" aria-pressed="false" class="btn btn-secondary filter-btn">Completed (<span data-count>0</span>)</button>
+        </div>
+      </div>
+
+      <ul id="list" class="mt-4 space-y-3"></ul>
+
+      <div id="empty" class="mt-4 rounded-xl border-2 border-dashed border-cyan-300/60 bg-slate-950/70 px-5 py-10 text-center" hidden>
+        <p id="empty-title" class="font-semibold"></p>
+        <p id="empty-text" class="mt-1 text-sm text-slate-300"></p>
+        <button id="empty-action" type="button" class="btn btn-secondary mt-4"></button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="mx-auto max-w-5xl px-4 pb-40 text-sm text-slate-300 sm:px-6">
+    A fictional personal learning project. Items are saved only in this browser.
+  </footer>
+
+  <p id="status" role="status" class="sr-only"></p>
+
+  <template id="item-template">
+    <li class="panel card p-4">
+      <div class="flex items-start gap-3">
+        <input type="checkbox" data-action="toggle" class="mt-1 size-5 shrink-0 cursor-pointer accent-fuchsia-500">
+        <div class="min-w-0 grow">
+          <h3 data-field="title" class="font-semibold wrap-anywhere"></h3>
+          <p class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-300">
+            <span data-field="subject" class="wrap-anywhere"></span>
+            <time data-field="due"></time>
+            <span data-field="state" class="rounded-full px-2 py-0.5 text-xs font-semibold"></span>
+          </p>
+        </div>
+      </div>
+      <div class="mt-3 flex justify-end gap-2">
+        <button type="button" data-action="edit" class="btn btn-secondary">Edit</button>
+        <button type="button" data-action="delete" class="btn btn-secondary text-rose-300">Delete</button>
+      </div>
+    </li>
+  </template>
+
+  <dialog id="confirm" aria-labelledby="confirm-title" aria-describedby="confirm-text" class="m-auto w-[min(24rem,calc(100%-2rem))] rounded-2xl border border-fuchsia-400 bg-slate-950 p-5 text-slate-100 shadow-xl backdrop:bg-slate-950/70">
+    <h2 id="confirm-title" class="text-lg font-semibold">Delete this item?</h2>
+    <p id="confirm-text" class="mt-2 text-sm text-slate-200 wrap-anywhere"></p>
+    <div class="mt-5 flex justify-end gap-2">
+      <button id="confirm-cancel" type="button" class="btn btn-secondary" autofocus>Cancel</button>
+      <button id="confirm-delete" type="button" class="btn btn-danger">Delete</button>
+    </div>
+  </dialog>
+</body>
+</html>
